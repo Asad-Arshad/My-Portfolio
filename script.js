@@ -475,45 +475,44 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typedCursor) {
                 typedCursor.style.display = 'none';
             }
-            return;
-        }
-
-        function setTypingTimeout(fn, delay) {
-            if (typingTimeout) clearTimeout(typingTimeout);
-            typingTimeout = setTimeout(fn, delay);
-        }
-
-        function type() {
-            const currentPhrase = activePhrases[textArrayIndex] || activePhrases[0];
-            if (charIndex === 0) {
-                updateLineWidth();
+        } else {
+            function setTypingTimeout(fn, delay) {
+                if (typingTimeout) clearTimeout(typingTimeout);
+                typingTimeout = setTimeout(fn, delay);
             }
-            if (charIndex < currentPhrase.length) {
-                charIndex++;
-                updatePhraseDisplay();
-                setTypingTimeout(type, typingSpeed);
-            } else {
-                setTypingTimeout(erase, newTextDelay);
-            }
-        }
 
-        function erase() {
-            const currentPhrase = activePhrases[textArrayIndex] || activePhrases[0];
-            if (charIndex > 0) {
-                charIndex--;
-                updatePhraseDisplay();
-                setTypingTimeout(erase, erasingSpeed);
-            } else {
-                textArrayIndex = (textArrayIndex + 1) % activePhrases.length;
-                charIndex = 0;
-                updateLineWidth();
-                updatePhraseDisplay();
-                setTypingTimeout(type, nextPhraseDelay);
+            function type() {
+                const currentPhrase = activePhrases[textArrayIndex] || activePhrases[0];
+                if (charIndex === 0) {
+                    updateLineWidth();
+                }
+                if (charIndex < currentPhrase.length) {
+                    charIndex++;
+                    updatePhraseDisplay();
+                    setTypingTimeout(type, typingSpeed);
+                } else {
+                    setTypingTimeout(erase, newTextDelay);
+                }
             }
-        }
 
-        // Start typing after initial delay
-        setTypingTimeout(type, 1000);
+            function erase() {
+                const currentPhrase = activePhrases[textArrayIndex] || activePhrases[0];
+                if (charIndex > 0) {
+                    charIndex--;
+                    updatePhraseDisplay();
+                    setTypingTimeout(erase, erasingSpeed);
+                } else {
+                    textArrayIndex = (textArrayIndex + 1) % activePhrases.length;
+                    charIndex = 0;
+                    updateLineWidth();
+                    updatePhraseDisplay();
+                    setTypingTimeout(type, nextPhraseDelay);
+                }
+            }
+
+            // Start typing after initial delay
+            setTypingTimeout(type, 1000);
+        }
     }
 
     // ==========================================
@@ -658,26 +657,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 const originalBtnHtml = submitBtn.innerHTML;
                 submitBtn.innerHTML = '<span>Sending...</span> <i class="fas fa-spinner fa-spin"></i>';
 
-                const accessKeyInput = contactForm.querySelector('input[name="access_key"]');
-                const accessKeyValue = accessKeyInput ? accessKeyInput.value : 'e0c8f085-3d80-4c2c-9833-82440efc3d32';
+                const formData = new FormData(contactForm);
+                formData.set('name', nameInput.value.trim());
+                formData.set('email', emailInput.value.trim());
+                formData.set('message', messageInput.value.trim());
+                if (!formData.get('access_key')) {
+                    formData.set('access_key', 'e0c8f085-3d80-4c2c-9833-82440efc3d32');
+                }
 
-                const payload = {
-                    access_key: accessKeyValue,
-                    from_name: 'Portfolio Contact',
-                    name: nameInput.value.trim(),
-                    email: emailInput.value.trim(),
-                    message: messageInput.value.trim(),
-                    subject: 'New message from portfolio contact form'
-                };
+                const endpoint = contactForm.getAttribute('action') || 'https://api.web3forms.com/submit';
 
                 try {
-                    const response = await fetch('https://api.web3forms.com/submit', {
+                    const response = await fetch(endpoint, {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
                             'Accept': 'application/json'
                         },
-                        body: JSON.stringify(payload)
+                        body: formData
                     });
 
                     const data = await response.json();
@@ -699,14 +695,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (formStatus) {
                             formStatus.className = 'form-status-msg status-error';
                             formStatus.style.display = 'flex';
-                            formStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Something went wrong while sending your message. Please try again.</span>';
+                            const errMsg = (data && data.message)
+                                ? data.message
+                                : 'Something went wrong while sending your message. Please try again.';
+                            formStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i><span></span>';
+                            formStatus.querySelector('span').textContent = errMsg;
                         }
                     }
                 } catch (err) {
                     if (formStatus) {
                         formStatus.className = 'form-status-msg status-error';
                         formStatus.style.display = 'flex';
-                        formStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Something went wrong while sending your message. Please try again.</span>';
+                        formStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Network error while sending your message. Please try again.</span>';
                     }
                 } finally {
                     submitBtn.disabled = false;

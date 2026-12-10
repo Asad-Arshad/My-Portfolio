@@ -106,7 +106,7 @@ Since this is a lightweight static site, no external bundlers, package managers,
 #### Option A: Direct Execution
 1. Clone the repository:
    ```bash
-   git clone https://github.com/asad594/My-Portfolio.git
+   git clone https://github.com/Asad-Arshad/My-Portfolio.git
    cd My-Portfolio
    ```
 2. Simply double-click `index.html` or open it directly inside any browser.
@@ -133,7 +133,7 @@ I am always open to new opportunities, collaborations, and conversations. Connec
 - **🌐 Live Site:** [muhammadasadpportfolio.netlify.app](https://muhammadasadpportfolio.netlify.app)
 - **📧 Email:** [asad.spartan300@gmail.com](mailto:asad.spartan300@gmail.com)
 - **💼 LinkedIn:** [linkedin.com/in/muhammadasad-arshad](https://www.linkedin.com/in/muhammadasad-arshad/)
-- **🐙 GitHub:** [github.com/asad594](https://github.com/asad594)
+- **🐙 GitHub:** [github.com/Asad-Arshad](https://github.com/Asad-Arshad)
 
 ---
 
